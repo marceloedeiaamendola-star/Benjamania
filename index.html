@@ -80,7 +80,7 @@ function spawnEnemy(){
  const startY=-45-Math.random()*35,formationSpeed=base*(.94+Math.random()*.08);
  const amp=Math.max(12,Math.min(70,Math.min(center-maxOffset-18,W-center-maxOffset-18)));
  for(let n=0;n<count;n++){
-  const [ox,oy]=pattern[n],fireDelay=100+Math.random()*170;
+  const [ox,oy]=pattern[n],fireDelay=(100+Math.random()*170)/.3;
   enemies.push({x:center+ox,baseX:center+ox,y:startY+oy,type,phase,speed:formationSpeed,amp,size:24+(type%3)*3,hp:1,fire:fireDelay,spawnFrame:frame});
  }
  remaining-=count;
@@ -96,7 +96,7 @@ for(const e of enemies){
  e.x=e.baseX+Math.sin(frame*.018+e.phase)*e.amp;
  e.fire-=dt;
  if(e.fire<=0&&wave>2){
-  e.fire=Math.max(72,270-wave*11)+Math.random()*75;
+  e.fire=(Math.max(72,270-wave*11)+Math.random()*75)/.3;
   e.shot=true;
  }
 }
