@@ -1,7 +1,7 @@
 {
   "name": "Benjamania — MR@ Systems",
   "short_name": "Benjamania",
-  "start_url": "./",
+  "start_url": "./?v=20261226-vector-edition-2",
   "scope": "./",
   "display": "standalone",
   "background_color": "#080b18",
