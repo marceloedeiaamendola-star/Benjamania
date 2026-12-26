@@ -47,12 +47,10 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),W=480,H=720;
 const SUPABASE_URL='https://ootrlfvjvhcillfagfwk.supabase.co',SUPABASE_KEY='sb_publishable_--6Cg0_SHADJWJ_lcnfRew_LAQFXqMk';
 let globalRecord={score:0,player_name:'ATARI'},globalLoaded=false,recordPrompted=false;
-// Uivo real de cachorro (Jem Howls, domínio público): arquivo original e alternativas MP3.
+// Uivo de Husky Siberiano (Klaudya Teodora/Pexels), CC0 domínio público via Wikimedia Commons.
 const dogHowl=new Audio();dogHowl.preload='auto';dogHowl.volume=.95;
 const dogHowlSources=[
- 'https://upload.wikimedia.org/wikipedia/commons/c/c2/Jem_howls.ogg',
- 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c2/Jem_howls.ogg/Jem_howls.ogg.mp3',
- 'https://www.pdsounds.org/audio/download/86/JemHowls.mp3'
+ 'https://upload.wikimedia.org/wikipedia/commons/4/4f/Howling_Husky_Dog.webm'
 ];
 let dogHowlSourceIndex=0,dogHowlUnlocked=false,dogHowlUnlocking=false;
 function setDogHowlSource(){dogHowl.src=dogHowlSources[dogHowlSourceIndex];dogHowl.load()}
