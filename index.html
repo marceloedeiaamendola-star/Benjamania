@@ -89,7 +89,7 @@ if(remaining===0&&enemies.length===0&&!waveEnding){waveEnding=true;addScore(Math
 hud()}
 function foodBox(e){
  // A hit region matched to the visible illustration, not the old 256px photo atlas.
- const rx=e.size*1.02,ry=e.size*.92;
+ const rx=e.size*1.22,ry=e.size*1.15;
  return {left:e.x-rx,right:e.x+rx,top:e.y-ry,bottom:e.y+ry};
 }
 function segmentHitsRect(x1,y1,x2,y2,left,top,right,bottom){
