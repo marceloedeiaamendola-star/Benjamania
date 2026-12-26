@@ -71,16 +71,17 @@ const formations=[
  [[-145,0],[-87,64],[-29,0],[29,64],[87,0],[145,64]],
  [[-145,64],[-87,0],[-29,64],[29,0],[87,64],[145,0]]
 ];
+function waveMultiplier(){return Math.min(1.5,1+.01*(wave-1))}
 function spawnEnemy(){
  if(remaining<=0)return;
  const type=(wave-1)%8,pattern=formations[type],count=Math.min(pattern.length,remaining);
- const base=.225+Math.min(.8,(wave-1)*.06),phase=Math.random()*Math.PI*2;
+ const base=.225,phase=Math.random()*Math.PI*2;
  const maxOffset=Math.max(...pattern.slice(0,count).map(p=>Math.abs(p[0])));
  const center=maxOffset+28+Math.random()*Math.max(1,W-2*(maxOffset+28));
  const startY=-45-Math.random()*35,formationSpeed=base*(.94+Math.random()*.08);
  const amp=Math.max(12,Math.min(70,Math.min(center-maxOffset-18,W-center-maxOffset-18)));
  for(let n=0;n<count;n++){
-  const [ox,oy]=pattern[n],fireDelay=(100+Math.random()*170)/(.3*Math.min(1.5,1+.015*(wave-1)));
+  const [ox,oy]=pattern[n],fireDelay=(100+Math.random()*170)/(.3*waveMultiplier());
   enemies.push({x:center+ox,baseX:center+ox,y:startY+oy,type,phase,speed:formationSpeed,amp,size:24+(type%3)*3,hp:1,fire:fireDelay,spawnFrame:frame});
  }
  remaining-=count;
@@ -89,14 +90,14 @@ function fire(){if(state!=='playing'||shotDelay>0)return;shots.push({x:ship.x,y:
 function burst(x,y){for(let i=0;i<9;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:22})}sound('boom')}
 function loseShip(){if(state!=='playing')return;ships--;hud();burst(ship.x,ship.y);if(ships<=0){state='over';setTimeout(showEnd,350)}else{ship.x=240;energy=80;enemies=[];shots=[]}}
 function showEnd(){$('overlay').classList.remove('hidden');$('overlay').querySelector('.panel').innerHTML='<div class="sub">FIM DE JOGO</div><div class="gameover-benjamin"><img src="./benjamin.webp" alt="Benjamin" /><div class="gameover-balloon">GAME<br>OVER</div><div class="paw-spots spots-left"><i></i><i></i><i></i></div><div class="paw-spots spots-right"><i></i><i></i><i></i></div></div><p>PONTUAÇÃO: <b>'+String(score).padStart(5,'0')+'</b><br>RECORDE LOCAL: <b>'+String(best).padStart(5,'0')+'</b></p><div class="global-record"><div class="record-title">🏆 ALL GAMERS RECORD</div><div class="record-line"><span id="globalScore">'+String(globalRecord.score).padStart(5,'0')+'</span><span class="record-player" id="globalPlayer">'+globalRecord.player_name+'</span></div><p class="record-status" id="recordStatus">RECORD GLOBAL</p></div><button class="primary" id="again">JOGAR NOVAMENTE</button><div class="version">BENJAMANIA · MR@ SYSTEMS</div>'; $('again').onclick=()=>{setMode(mode);$('overlay').querySelector('.panel').innerHTML='<div class="sub">MR@ SYSTEMS APRESENTA</div><h1>BENJAMANIA</h1><p>Ajude Benjamin a resistir às tentações! Destrua as oito comidas antes que cheguem até ele.</p><div class="sub">MODALIDADE DE DISPARO</div><div class="mode"><button id="straight" type="button">RETO</button><button id="guided" type="button">GUIADO</button></div><p id="modeHelp"></p><div class="global-record"><div class="record-title">🏆 ALL GAMERS RECORD</div><div class="record-line"><span id="globalScore">'+String(globalRecord.score).padStart(5,'0')+'</span><span class="record-player" id="globalPlayer">'+globalRecord.player_name+'</span></div><p class="record-status" id="recordStatus">RECORD GLOBAL</p></div>'+foodLineupHtml+'<button class="primary" id="start">INICIAR JOGO</button><div class="version">v1.0.0 by MR@ Systems</div>';setupFoodShowcase();$('straight').onclick=()=>setMode('straight');$('guided').onclick=()=>setMode('guided');$('start').onclick=reset;setMode(mode)};saveRecord(score)}
-function update(dt){if(state!=='playing')return;frame+=dt;energy-=.018*dt;if(energy<=0){energy=0;loseShip();return}const phaseMultiplier=Math.min(1.5,1+.015*(wave-1)),speed=.425+Math.min(1.15,(wave-1)*.09);if(keys.ArrowLeft)ship.x-=4.2*dt;if(keys.ArrowRight)ship.x+=4.2*dt;ship.x=((ship.x%W)+W)%W;if(keys.Space)fire();shotDelay=Math.max(0,shotDelay-dt);
-spawn-=dt;if(spawn<=0&&remaining>0){spawnEnemy();spawn=Math.max(108,168-Math.min(36,(wave-1)*3))+Math.random()*16}
+function update(dt){if(state!=='playing')return;frame+=dt;energy-=.018*dt;if(energy<=0){energy=0;loseShip();return}const phaseMultiplier=waveMultiplier(),speed=.425;if(keys.ArrowLeft)ship.x-=4.2*dt;if(keys.ArrowRight)ship.x+=4.2*dt;ship.x=((ship.x%W)+W)%W;if(keys.Space)fire();shotDelay=Math.max(0,shotDelay-dt);
+spawn-=dt;if(spawn<=0&&remaining>0){spawnEnemy();spawn=168+Math.random()*16}
 for(const e of enemies){
  e.y+=(speed+e.speed)*phaseMultiplier*dt;
  e.x=e.baseX+Math.sin(frame*.018+e.phase)*e.amp;
  e.fire-=dt;
  if(e.fire<=0&&wave>2){
-  e.fire=(Math.max(72,270-wave*11)+Math.random()*75)/(.3*phaseMultiplier);
+  e.fire=(270+Math.random()*75)/(.3*phaseMultiplier);
   e.shot=true;
  }
 }
@@ -114,10 +115,10 @@ for(const s of shots){
   }
  }
 }
-for(const e of enemies){if(e.dead)continue;if(e.shot){e.shot=false;const dx=((ship.x-e.x+W/2)%W+W)%W-W;shots.push({x:e.x,y:e.y+12,vx:dx*.002,vy:4.4+Math.min(2.4,wave*.12),mode:'enemy',enemy:true,life:180})}const b=foodBox(e);if([-W,0,W].some(off=>b.right>ship.x+off-ship.w*.34&&b.left<ship.x+off+ship.w*.34&&b.bottom>ship.y-ship.h*.32&&b.top<ship.y+ship.h*.32)){e.dead=true;loseShip();break}if(e.y>H+25){e.dead=true;energy=Math.max(0,energy-2.5)}}
+for(const e of enemies){if(e.dead)continue;if(e.shot){e.shot=false;const dx=((ship.x-e.x+W/2)%W+W)%W-W;shots.push({x:e.x,y:e.y+12,vx:dx*.002,vy:4.4*phaseMultiplier,mode:'enemy',enemy:true,life:180})}const b=foodBox(e);if([-W,0,W].some(off=>b.right>ship.x+off-ship.w*.34&&b.left<ship.x+off+ship.w*.34&&b.bottom>ship.y-ship.h*.32&&b.top<ship.y+ship.h*.32)){e.dead=true;loseShip();break}if(e.y>H+25){e.dead=true;energy=Math.max(0,energy-2.5)}}
 shots=shots.filter(s=>!s.dead&&s.life>0&&s.y>-30&&s.y<H+30);enemies=enemies.filter(e=>!e.dead&&e.y<H+40);
 for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);
-if(remaining===0&&enemies.length===0&&!waveEnding){waveEnding=true;addScore(Math.floor(energy)*points[(wave-1)%8]);wave++;energy=80;remaining=18+Math.min(18,wave*2);spawn=70;waveEnding=false;sound('wave')}
+if(remaining===0&&enemies.length===0&&!waveEnding){waveEnding=true;addScore(Math.floor(energy)*points[(wave-1)%8]);wave++;energy=80;remaining=18;spawn=70;waveEnding=false;sound('wave')}
 hud()}
 function foodBox(e){
  // A hit region matched to the visible illustration, not the old 256px photo atlas.
