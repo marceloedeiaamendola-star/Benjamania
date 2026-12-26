@@ -71,7 +71,7 @@ const formations=[
  [[-145,0],[-87,64],[-29,0],[29,64],[87,0],[145,64]],
  [[-145,64],[-87,0],[-29,64],[29,0],[87,64],[145,0]]
 ];
-function waveMultiplier(){return Math.min(1.5,1+.01*(wave-1))}
+function waveMultiplier(){return Math.min(1.5,1+.015*(wave-1))}
 function spawnEnemy(){
  if(remaining<=0)return;
  const type=(wave-1)%8,pattern=formations[type],count=Math.min(pattern.length,remaining);
