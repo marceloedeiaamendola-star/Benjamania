@@ -48,24 +48,55 @@ const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('
 const SUPABASE_URL='https://ootrlfvjvhcillfagfwk.supabase.co',SUPABASE_KEY='sb_publishable_--6Cg0_SHADJWJ_lcnfRew_LAQFXqMk';
 let globalRecord={score:0,player_name:'ATARI'},globalLoaded=false,recordPrompted=false;
 // Uivo de lobo (Alexander/Orange Free Sounds), licença CC BY-NC 4.0.
-const dogHowl=new Audio();dogHowl.preload='auto';dogHowl.volume=.95;
+const dogHowl=new Audio();
+dogHowl.preload='auto';
+dogHowl.volume=.95;
+dogHowl.playsInline=true;
 const dogHowlSources=[
  'https://orangefreesounds.com/wp-content/uploads/2023/08/Wolf-howl-sound-effect.mp3'
 ];
-let dogHowlSourceIndex=0,dogHowlUnlocked=false,dogHowlUnlocking=false;
-function setDogHowlSource(){dogHowl.src=dogHowlSources[dogHowlSourceIndex];dogHowl.load()}
-dogHowl.addEventListener('error',()=>{if(dogHowlSourceIndex<dogHowlSources.length-1){dogHowlSourceIndex++;setDogHowlSource()}});
+let dogHowlUnlocked=false,dogHowlUnlocking=false,dogHowlQueued=false;
+function setDogHowlSource(){
+ dogHowl.src=dogHowlSources[0];
+ dogHowl.load();
+}
+dogHowl.addEventListener('error',()=>console.warn('Benjamania: falha ao carregar o uivo do lobo.',dogHowl.error));
 setDogHowlSource();
 function unlockDogHowl(){
  if(dogHowlUnlocked||dogHowlUnlocking)return;
- dogHowlUnlocking=true;dogHowl.muted=true;
- try{const p=dogHowl.play();if(p&&p.then)p.then(()=>{dogHowl.pause();try{dogHowl.currentTime=0}catch(e){}dogHowl.muted=false;dogHowlUnlocked=true;dogHowlUnlocking=false}).catch(()=>{dogHowl.muted=false;dogHowlUnlocking=false})}
- catch(e){dogHowl.muted=false;dogHowlUnlocking=false}
+ dogHowlUnlocking=true;
+ // O Safari iOS precisa iniciar o elemento de áudio durante um gesto real do usuário.
+ // Volume praticamente zero, mas sem muted, para que o navegador conceda autorização.
+ dogHowl.muted=false;
+ dogHowl.volume=.001;
+ let p;
+ try{p=dogHowl.play()}catch(e){dogHowl.volume=.95;dogHowlUnlocking=false;return}
+ const finishUnlock=()=>{
+  dogHowl.pause();
+  try{dogHowl.currentTime=0}catch(e){}
+  dogHowl.volume=.95;
+  dogHowlUnlocked=true;
+  dogHowlUnlocking=false;
+  if(dogHowlQueued){dogHowlQueued=false;playDogHowl()}
+ };
+ if(p&&p.then)p.then(finishUnlock).catch(()=>{dogHowl.volume=.95;dogHowlUnlocking=false});
+ else finishUnlock();
 }
 function playDogHowl(){
- try{dogHowl.muted=false;dogHowl.pause();try{dogHowl.currentTime=0}catch(e){}const p=dogHowl.play();if(p&&p.catch)p.catch(()=>{dogHowlUnlocked=false})}
- catch(e){dogHowlUnlocked=false}
+ if(dogHowlUnlocking){dogHowlQueued=true;return}
+ try{
+  dogHowl.muted=false;
+  dogHowl.volume=.95;
+  dogHowl.pause();
+  try{dogHowl.currentTime=0}catch(e){}
+  const p=dogHowl.play();
+  if(p&&p.catch)p.catch(err=>{dogHowlUnlocked=false;console.warn('Benjamania: reprodução do uivo bloqueada.',err)});
+ }catch(e){dogHowlUnlocked=false;console.warn('Benjamania: erro ao reproduzir o uivo.',e)}
 }
+// Também desbloqueia o áudio no primeiro toque/clique/tecla, não apenas no botão Iniciar.
+document.addEventListener('pointerdown',unlockDogHowl,{capture:true});
+document.addEventListener('touchstart',unlockDogHowl,{capture:true,passive:true});
+document.addEventListener('keydown',unlockDogHowl,{capture:true});
 async function loadRecord(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4500),r=await fetch(SUPABASE_URL+'/rest/v1/benjamania_all_gamers_record?select=player_name,score&id=eq.1',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;const a=await r.json();if(a[0])globalRecord=a[0];$('globalScore').textContent=String(globalRecord.score).padStart(5,'0');$('globalPlayer').textContent=globalRecord.player_name;globalLoaded=true}catch(e){$('recordStatus').textContent='RECORD GLOBAL INDISPONÍVEL'}}
 async function saveRecord(final){if(!globalLoaded)await loadRecord();if(!globalLoaded||final<=Number(globalRecord.score||0)||recordPrompted)return;recordPrompted=true;const modal=$('recordNameModal'),form=$('recordNameForm'),input=$('recordNameInput'),err=$('recordNameError');modal.classList.remove('hidden');input.value='';setTimeout(()=>input.focus(),80);await new Promise(resolve=>form.onsubmit=e=>{e.preventDefault();const n=input.value.trim().replace(/[<>]/g,'').slice(0,20).trim();if(!n){err.textContent='Nome obrigatório';return}form.onsubmit=null;modal.classList.add('hidden');resolve(n)}).then(async name=>{try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_benjamania_all_gamers_record',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_name:name,p_score:final})});if(!r.ok)throw 0;const a=await r.json();if(a[0]){globalRecord=a[0];$('globalScore').textContent=String(a[0].score).padStart(5,'0');$('globalPlayer').textContent=a[0].player_name;$('recordStatus').textContent='NOVO RECORDISTA!'}}catch(e){$('recordStatus').textContent='FALHA AO SALVAR RECORDE'}})}
 let mode='straight',state='title',score=0,best=+(localStorage.getItem('benjamaniaBest_20261226')||0),ships=3,wave=1,energy=80,frame=0,last=0,spawn=0,shots=[],enemies=[],particles=[],keys={},shotDelay=0,extraAt=10000,audio=null,remaining=18,waveEnding=false,damageCooldown=0;
@@ -74,7 +105,11 @@ const waveNames=['HAMBÚRGUER','BISCOITO PETISCO','BATATA FRITA','FRANGO ASSADO'
 const waveColors=['#b87532','#d8b879','#e8b94f','#d58a36','#70402c','#e9c45b','#bd5539','#e8c98a'];
 const points=[20,30,40,50,60,70,80,90];
 $('best').textContent=String(best).padStart(5,'0');
-function sound(kind){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const t=audio.currentTime;if(kind==='bark'){playDogHowl();return}let o=audio.createOscillator(),g=audio.createGain(),t0=audio.currentTime;o.type=kind==='boom'?'sawtooth':'square';o.frequency.setValueAtTime(kind==='shot'?900:kind==='hit'?160:kind==='wave'?620:260,t0);if(kind==='shot')o.frequency.exponentialRampToValueAtTime(430,t0+.07);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(kind==='boom'?.12:.045,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+(kind==='boom'?.3:.12));o.connect(g);g.connect(audio.destination);o.start(t0);o.stop(t0+(kind==='boom'?.32:.14))}catch(e){}}
+function sound(kind){
+ // O uivo usa HTMLAudio independente: não pode depender da criação do AudioContext.
+ if(kind==='bark'){playDogHowl();return}
+ try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const t0=audio.currentTime;let o=audio.createOscillator(),g=audio.createGain();o.type=kind==='boom'?'sawtooth':'square';o.frequency.setValueAtTime(kind==='shot'?900:kind==='hit'?160:kind==='wave'?620:260,t0);if(kind==='shot')o.frequency.exponentialRampToValueAtTime(430,t0+.07);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(kind==='boom'?.12:.045,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+(kind==='boom'?.3:.12));o.connect(g);g.connect(audio.destination);o.start(t0);o.stop(t0+(kind==='boom'?.32:.14))}catch(e){}
+}
 function hud(){$('score').textContent=String(score).padStart(5,'0');$('best').textContent=String(best).padStart(5,'0');$('ships').textContent=ships}
 function addScore(n){score+=n;while(score>=extraAt&&ships<6){ships++;extraAt+=10000;sound('wave')}if(score>best){best=score;localStorage.setItem('benjamaniaBest_20261226',best)}hud()}
 function setMode(m){mode=m;$('straight').classList.toggle('selected',m==='straight');$('guided').classList.toggle('selected',m==='guided');$('modeHelp').textContent=m==='straight'?'Reto: projéteis sobem em linha vertical.':'Guiado: projéteis procuram automaticamente o inimigo mais próximo.'}
