@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+<title>Benjamania — MR@ Systems</title>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#18274c"/><stop offset="1" stop-color="#050914"/></linearGradient>
+ <radialGradient id="fur"><stop stop-color="#98704f"/><stop offset=".62" stop-color="#4a2d24"/><stop offset="1" stop-color="#171016"/></radialGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff18b"/><stop offset="1" stop-color="#ffad20"/></linearGradient>
+</defs>
+<rect width="180" height="180" rx="25" fill="url(#bg)"/>
+<rect x="3" y="3" width="174" height="174" rx="22" fill="none" stroke="#ffdf4d" stroke-width="3"/>
+<path d="M17 51L30 16L62 38Q90 26 118 38L150 16L163 52L154 100Q90 143 26 100Z" fill="url(#fur)" stroke="#d79a55" stroke-width="2"/>
+<path d="M26 45L37 24L57 43M123 43L145 24L154 47" fill="#6d4633" stroke="#d79a55" stroke-width="2"/>
+<ellipse cx="90" cy="80" rx="53" ry="48" fill="url(#fur)" stroke="#d79a55" stroke-width="2"/>
+<ellipse cx="67" cy="72" rx="9" ry="11" fill="#fff"/><ellipse cx="113" cy="72" rx="9" ry="11" fill="#fff"/>
+<ellipse cx="68" cy="73" rx="5" ry="7" fill="#8b4c25"/><ellipse cx="112" cy="73" rx="5" ry="7" fill="#8b4c25"/>
+<circle cx="68" cy="72" r="2.4" fill="#080810"/><circle cx="112" cy="72" r="2.4" fill="#080810"/>
+<ellipse cx="90" cy="91" rx="13" ry="9" fill="#171016"/><path d="M90 99Q89 113 78 111M90 99Q91 113 102 111" fill="none" stroke="#f2c4a0" stroke-width="3" stroke-linecap="round"/>
+<path d="M81 108Q90 118 99 108Q98 130 90 130Q82 127 81 108" fill="#ed6682"/>
+<path d="M32 115Q90 139 148 115L158 147H22Z" fill="#251b22" stroke="#d79a55" stroke-width="2"/>
+<text x="90" y="151" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" letter-spacing="-1" fill="url(#gold)" stroke="#22130a" stroke-width="1">BENJAMANIA</text>
+<path d="M25 157H155" stroke="#ffdf4d" stroke-width="1.5"/>
+<text x="90" y="169" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="900" font-style="italic" letter-spacing="1.2" fill="#fff">MR@ SYSTEMS</text>
+</svg>
