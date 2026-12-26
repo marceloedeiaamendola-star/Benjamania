@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Benjamania">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Benjamania — homenagem jogável ao clássico Atari 2600.">
-<title>Benjamania — MR@ Systems</title>
+<title>Benjamania — MR@ Systems · Vector Edition</title>
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -23,7 +23,7 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 .donate{background:#1676c5;border:1px solid #72b9ed;color:white;border-radius:5px;padding:7px 9px;font-size:9px;font-weight:900;letter-spacing:.5px}.donation{display:none;position:fixed;inset:0;width:100vw;height:100dvh;z-index:300;background:#06131bf5;align-items:center;justify-content:center;text-align:center;padding:max(env(safe-area-inset-top),18px) 20px max(env(safe-area-inset-bottom),18px);overflow-y:auto;touch-action:pan-y}.donation.active{display:flex;pointer-events:auto}.donation>div{width:min(100%,390px);max-height:100%;overflow-y:auto;overscroll-behavior:contain}.donation h2{color:var(--gold);font-size:22px}.donation p{font-size:12px;line-height:1.6;color:#c4e5e9}.donation canvas{width:min(68vw,280px);height:auto;aspect-ratio:1;background:#fff;padding:8px;border-radius:8px;display:block;margin:12px auto;image-rendering:pixelated}.donation button{background:#1676c5;border:1px solid #72b9ed;color:#fff;padding:12px 18px;border-radius:5px;font-weight:900}
 .mode{display:flex;gap:7px;margin:12px 0}.mode button{flex:1;padding:10px 5px;border:1px solid #6375a6;border-radius:5px;background:#17213d;color:#dce6ff;font:900 10px inherit;touch-action:manipulation}.mode button.selected{background:#283b64;border:2px solid var(--gold);color:var(--gold)}
 
-.food-showcase{display:flex;align-items:center;justify-content:space-between;gap:1px;width:min(100%,340px);min-height:42px;margin:8px auto 10px;line-height:1}.food-showcase>span{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;font-family:system-ui,sans-serif;font-size:clamp(22px,6.8vw,31px);filter:drop-shadow(0 3px 4px #000)}.food-polenta{gap:2px;min-width:26px}.food-polenta i{display:block;width:6px;height:24px;border-radius:5px;background:linear-gradient(90deg,#b96b20,#ffe58a,#d98524);box-shadow:0 2px 3px #000;transform:rotate(22deg)}.food-breads{gap:0;min-width:30px}.food-breads i{display:block;width:11px;height:11px;margin-left:-2px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff0bc,#e9ab4d 65%,#9c5c26);box-shadow:0 2px 3px #000}
+.food-showcase{display:block;width:min(100%,340px);height:auto;aspect-ratio:640/100;margin:8px auto 10px;image-rendering:auto}
 .global-record{margin:9px auto 4px;padding:7px 12px;border:2px solid var(--gold);background:#080b18;max-width:290px}.record-title{color:var(--gold);font-weight:900;font-size:11px}.record-line{font-size:19px;font-weight:900;margin-top:3px}.record-player{color:var(--gold);font-size:.7em;margin-left:8px}.record-status{font-size:9px!important;margin:3px 0 0!important;color:#9eb2df!important}
 .record-modal{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#080b18f5;padding:15px}.record-modal.hidden{display:none!important}.record-dialog{width:min(94%,350px);padding:20px;background:#141a31;border:2px solid var(--gold);border-radius:9px;text-align:center;display:flex;flex-direction:column;gap:10px}.record-dialog h2{margin:0;color:var(--gold);font-size:18px}.record-dialog p{font-size:11px;color:#c7d3f5;margin:0}.record-dialog input{height:48px;padding:8px;border:2px solid #6375a6;border-radius:5px;background:#fff;color:#171b2a;font:700 19px ui-monospace;touch-action:auto}.record-dialog button{background:linear-gradient(#ffe879,#ffb92e);border:2px solid #fff2a5;color:#171b2a;font-weight:900;padding:11px;border-radius:5px}.version{font-size:9px;color:#8195c4;letter-spacing:1px}
 @media(min-width:700px){#app{height:100dvh;width:min(58dvh,540px)}}
@@ -49,7 +49,7 @@ let globalRecord={score:0,player_name:'ATARI'},globalLoaded=false,recordPrompted
 async function loadRecord(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4500),r=await fetch(SUPABASE_URL+'/rest/v1/benjamania_all_gamers_record?select=player_name,score&id=eq.1',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;const a=await r.json();if(a[0])globalRecord=a[0];$('globalScore').textContent=String(globalRecord.score).padStart(5,'0');$('globalPlayer').textContent=globalRecord.player_name;globalLoaded=true}catch(e){$('recordStatus').textContent='RECORD GLOBAL INDISPONÍVEL'}}
 async function saveRecord(final){if(!globalLoaded)await loadRecord();if(!globalLoaded||final<=Number(globalRecord.score||0)||recordPrompted)return;recordPrompted=true;const modal=$('recordNameModal'),form=$('recordNameForm'),input=$('recordNameInput'),err=$('recordNameError');modal.classList.remove('hidden');input.value='';setTimeout(()=>input.focus(),80);await new Promise(resolve=>form.onsubmit=e=>{e.preventDefault();const n=input.value.trim().replace(/[<>]/g,'').slice(0,20).trim();if(!n){err.textContent='Nome obrigatório';return}form.onsubmit=null;modal.classList.add('hidden');resolve(n)}).then(async name=>{try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_benjamania_all_gamers_record',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_name:name,p_score:final})});if(!r.ok)throw 0;const a=await r.json();if(a[0]){globalRecord=a[0];$('globalScore').textContent=String(a[0].score).padStart(5,'0');$('globalPlayer').textContent=a[0].player_name;$('recordStatus').textContent='NOVO RECORDISTA!'}}catch(e){$('recordStatus').textContent='FALHA AO SALVAR RECORDE'}})}
 let mode='straight',state='title',score=0,best=+(localStorage.getItem('benjamaniaBest_20261226')||0),ships=3,wave=1,energy=80,frame=0,last=0,spawn=0,shots=[],enemies=[],particles=[],keys={},shotDelay=0,extraAt=10000,audio=null,remaining=12,waveEnding=false;
-const ship={x:240,y:630,w:66,h:82};const benjaminSprite=new Image();benjaminSprite.src='./benjamin.webp';const foodAssetsReady=true;const foodIcons=['🍔','🦴','🍟','🍗','🍰',null,'🌭',null];const foodLineupHtml='<div class="food-showcase" aria-label="Comidas do jogo"><span>🍔</span><span>🦴</span><span>🍟</span><span>🍗</span><span>🍰</span><span class="food-polenta"><i></i><i></i><i></i></span><span>🌭</span><span class="food-breads"><i></i><i></i><i></i></span></div>';
+const ship={x:240,y:630,w:66,h:82};const benjaminSprite=new Image();benjaminSprite.src='./benjamin.webp';const foodAssetsReady=true;const foodLineupHtml='<canvas class="food-showcase" id="foodShowcase" width="640" height="100" role="img" aria-label="Oito comidas desenhadas em estilo arcade"></canvas>';
 const waveNames=['HAMBÚRGUER','BISCOITO PETISCO','BATATA FRITA','FRANGO ASSADO','BOLO DE CHOCOLATE','POLENTA','CACHORRO-QUENTE','PÃO DE QUEIJO'];
 const waveColors=['#b87532','#d8b879','#e8b94f','#d58a36','#70402c','#e9c45b','#bd5539','#e8c98a'];
 const points=[20,30,40,50,60,70,80,90];
@@ -64,7 +64,7 @@ function spawnEnemy(){if(remaining<=0)return;const i=(wave-1)%8,base=1+Math.min(
 function fire(){if(state!=='playing'||shotDelay>0)return;shots.push({x:ship.x,y:ship.y-18,vx:0,vy:-9,mode,life:95});shotDelay=10;sound('shot')}
 function burst(x,y){for(let i=0;i<9;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:22})}sound('boom')}
 function loseShip(){if(state!=='playing')return;ships--;hud();burst(ship.x,ship.y);if(ships<=0){state='over';setTimeout(showEnd,350)}else{ship.x=240;energy=80;enemies=[];shots=[]}}
-function showEnd(){$('overlay').classList.remove('hidden');$('overlay').querySelector('.panel').innerHTML='<div class="sub">FIM DE JOGO</div><h1>GAME OVER</h1><p>PONTUAÇÃO: <b>'+String(score).padStart(5,'0')+'</b><br>RECORDE LOCAL: <b>'+String(best).padStart(5,'0')+'</b></p><div class="global-record"><div class="record-title">🏆 ALL GAMERS RECORD</div><div class="record-line"><span id="globalScore">'+String(globalRecord.score).padStart(5,'0')+'</span><span class="record-player" id="globalPlayer">'+globalRecord.player_name+'</span></div><p class="record-status" id="recordStatus">RECORD GLOBAL</p></div>'+foodLineupHtml+'<button class="primary" id="again">JOGAR NOVAMENTE</button><div class="version">BENJAMANIA · MR@ SYSTEMS</div>'; $('again').onclick=()=>{setMode(mode);$('overlay').querySelector('.panel').innerHTML='<div class="sub">MR@ SYSTEMS APRESENTA</div><h1>BENJAMANIA</h1><p>Ajude Benjamin a resistir às tentações! Destrua as oito comidas antes que cheguem até ele.</p><div class="sub">MODALIDADE DE DISPARO</div><div class="mode"><button id="straight" type="button">RETO</button><button id="guided" type="button">GUIADO</button></div><p id="modeHelp"></p><div class="global-record"><div class="record-title">🏆 ALL GAMERS RECORD</div><div class="record-line"><span id="globalScore">'+String(globalRecord.score).padStart(5,'0')+'</span><span class="record-player" id="globalPlayer">'+globalRecord.player_name+'</span></div><p class="record-status" id="recordStatus">RECORD GLOBAL</p></div>'+foodLineupHtml+'<button class="primary" id="start">INICIAR JOGO</button><div class="version">v1.0.0 by MR@ Systems</div>';$('straight').onclick=()=>setMode('straight');$('guided').onclick=()=>setMode('guided');$('start').onclick=reset;setMode(mode)};saveRecord(score)}
+function showEnd(){$('overlay').classList.remove('hidden');$('overlay').querySelector('.panel').innerHTML='<div class="sub">FIM DE JOGO</div><h1>GAME OVER</h1><p>PONTUAÇÃO: <b>'+String(score).padStart(5,'0')+'</b><br>RECORDE LOCAL: <b>'+String(best).padStart(5,'0')+'</b></p><div class="global-record"><div class="record-title">🏆 ALL GAMERS RECORD</div><div class="record-line"><span id="globalScore">'+String(globalRecord.score).padStart(5,'0')+'</span><span class="record-player" id="globalPlayer">'+globalRecord.player_name+'</span></div><p class="record-status" id="recordStatus">RECORD GLOBAL</p></div>'+foodLineupHtml+'<button class="primary" id="again">JOGAR NOVAMENTE</button><div class="version">BENJAMANIA · MR@ SYSTEMS</div>';setupFoodShowcase(); $('again').onclick=()=>{setMode(mode);$('overlay').querySelector('.panel').innerHTML='<div class="sub">MR@ SYSTEMS APRESENTA</div><h1>BENJAMANIA</h1><p>Ajude Benjamin a resistir às tentações! Destrua as oito comidas antes que cheguem até ele.</p><div class="sub">MODALIDADE DE DISPARO</div><div class="mode"><button id="straight" type="button">RETO</button><button id="guided" type="button">GUIADO</button></div><p id="modeHelp"></p><div class="global-record"><div class="record-title">🏆 ALL GAMERS RECORD</div><div class="record-line"><span id="globalScore">'+String(globalRecord.score).padStart(5,'0')+'</span><span class="record-player" id="globalPlayer">'+globalRecord.player_name+'</span></div><p class="record-status" id="recordStatus">RECORD GLOBAL</p></div>'+foodLineupHtml+'<button class="primary" id="start">INICIAR JOGO</button><div class="version">v1.0.0 by MR@ Systems</div>';setupFoodShowcase();$('straight').onclick=()=>setMode('straight');$('guided').onclick=()=>setMode('guided');$('start').onclick=reset;setMode(mode)};saveRecord(score)}
 function update(dt){if(state!=='playing')return;frame+=dt;energy-=.018*dt;if(energy<=0){energy=0;loseShip();return}const speed=1.55+Math.min(2.5,(wave-1)*.09);if(keys.ArrowLeft)ship.x-=4.2*dt;if(keys.ArrowRight)ship.x+=4.2*dt;ship.x=Math.max(20,Math.min(W-20,ship.x));if(keys.Space)fire();shotDelay=Math.max(0,shotDelay-dt);
 spawn-=dt;if(spawn<=0&&remaining>0){spawnEnemy();spawn=Math.max(18,66-(wave-1)*3)+Math.random()*20}
 for(const e of enemies){e.y+=(speed+e.speed)*dt;e.x+=Math.sin(frame*.035+e.phase)*(.9+wave*.025)*dt;e.fire-=dt;if(e.fire<=0&&wave>2){e.fire=210+Math.random()*140;e.shot=true}}
@@ -97,30 +97,90 @@ function segmentHitsRect(x1,y1,x2,y2,left,top,right,bottom){
  const clip=(p,q)=>{if(p===0)return q>=0;const v=q/p;if(p<0){if(v>t1)return false;if(v>t0)t0=v;}else{if(v<t0)return false;if(v<t1)t1=v;}return true;};
  return clip(-dx,x1-left)&&clip(dx,right-x1)&&clip(-dy,y1-top)&&clip(dy,bottom-y1);
 }
-function drawPolentaIcon(e,d){
- ctx.save();ctx.translate(e.x,e.y);
- const bars=[[-.18,-.12,-.28], [.14,-.02,.18],[-.02,.19,-.08]];
- for(const [x,y,a] of bars){ctx.save();ctx.translate(x*d,y*d);ctx.rotate(a);const w=d*.66,h=d*.19,r=h*.45;const g=ctx.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'#b96b20');g.addColorStop(.28,'#f8c84f');g.addColorStop(.7,'#ffe58a');g.addColorStop(1,'#d98524');ctx.fillStyle=g;ctx.strokeStyle='#9b571d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-w/2+r,-h/2);ctx.arcTo(w/2,-h/2,w/2,h/2,r);ctx.arcTo(w/2,h/2,-w/2,h/2,r);ctx.arcTo(-w/2,h/2,-w/2,-h/2,r);ctx.arcTo(-w/2,-h/2,w/2,-h/2,r);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
- ctx.restore();
+function foodRoundRect(c,x,y,w,h,r,fill,stroke='#704326',line=.055){
+ c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=line;c.stroke()}
 }
-function drawCheeseBreads(e,d){
- ctx.save();ctx.translate(e.x,e.y);
- const balls=[[-.22,.10,.25],[.20,.12,.27],[0,-.20,.27]];
- for(const [x,y,scale] of balls){const r=d*scale;const g=ctx.createRadialGradient(x*d-r*.35,y*d-r*.4,r*.08,x*d,y*d,r*1.18);g.addColorStop(0,'#fff0bd');g.addColorStop(.48,'#f6ce79');g.addColorStop(.82,'#d9953c');g.addColorStop(1,'#985522');ctx.fillStyle=g;ctx.strokeStyle='#92521e';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x*d,y*d,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#b87532';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(x*d+(k-1)*r*.35,y*d-r*.2+(k%2)*r*.24,r*.055,0,Math.PI*2);ctx.fill()}}
- ctx.restore();
+function foodPoly(c,pts,fill,stroke='#704326',line=.055){
+ c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=line;c.stroke()}
 }
-function drawEnemy(e){
- const d=e.size*2.2;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor=waveColors[e.type];ctx.shadowBlur=8;
- if(e.type===5)drawPolentaIcon(e,d);else if(e.type===7)drawCheeseBreads(e,d);else{ctx.font=Math.round(d*.96)+'px system-ui, sans-serif';ctx.fillText(foodIcons[e.type],e.x,e.y+1)}
- ctx.restore();
+function foodLine(c,pts,color,width=.06){
+ c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke()
 }
+function foodGradient(c,stops,x0=-.6,y0=0,x1=.6,y1=0){
+ const gr=c.createLinearGradient(x0,y0,x1,y1);for(const p of stops)gr.addColorStop(p[0],p[1]);return gr
+}
+function drawFoodIcon(c,type,x,y,d){
+ c.save();c.translate(x,y);c.scale(d/2,d/2);c.lineJoin='round';c.lineCap='round';c.shadowColor='rgba(0,0,0,.32)';c.shadowBlur=.12;c.shadowOffsetY=.08;
+ const dark='#704326',gold=foodGradient(c,[[0,'#b96824'],[.35,'#edaa43'],[.72,'#ffd879'],[1,'#c5792b']]);
+ if(type===0){
+  foodRoundRect(c,-.67,.22,1.34,.30,.12,gold);
+  foodRoundRect(c,-.68,.04,1.36,.22,.07,'#67351f');
+  foodPoly(c,[[-.70,.04],[-.56,-.02],[-.39,.04],[-.20,-.02],[0,.04],[.20,-.02],[.40,.04],[.57,-.02],[.70,.04],[.65,.17],[-.65,.17]],'#64ad42');
+  foodPoly(c,[[-.48,.01],[-.06,.01],[.52,.22],[-.46,.22]],'#f5cc42');
+  foodRoundRect(c,-.64,-.06,1.28,.15,.06,'#c84732');
+  c.beginPath();c.moveTo(-.70,-.10);c.quadraticCurveTo(-.68,-.66,0,-.70);c.quadraticCurveTo(.68,-.66,.70,-.10);c.quadraticCurveTo(0,.02,-.70,-.10);c.fillStyle=gold;c.fill();c.strokeStyle=dark;c.lineWidth=.055;c.stroke();
+  for(const [sx,sy] of [[-.38,-.43],[-.12,-.55],[.18,-.54],[.42,-.39]]){c.save();c.translate(sx,sy);c.rotate(-.35);foodLine(c,[[-.045,0],[.045,0]],'#fff0bd',.035);c.restore()}
+ }else if(type===1){
+  // Biscoito petisco em formato de osso, desenhado como uma bolacha dourada.
+  c.beginPath();c.moveTo(-.48,-.22);c.bezierCurveTo(-.72,-.52,-1,-.34,-.84,-.08);c.bezierCurveTo(-.98,.13,-.73,.36,-.49,.18);c.bezierCurveTo(-.22,.02,.22,.02,.49,.18);c.bezierCurveTo(.73,.36,.98,.13,.84,-.08);c.bezierCurveTo(1,-.34,.72,-.52,.48,-.22);c.bezierCurveTo(.2,-.06,-.2,-.06,-.48,-.22);c.closePath();c.fillStyle=gold;c.fill();c.strokeStyle=dark;c.lineWidth=.06;c.stroke();
+  for(const [sx,sy] of [[-.55,-.08],[-.18,.06],[.19,-.04],[.52,.10]]){c.beginPath();c.arc(sx,sy,.035,0,Math.PI*2);c.fillStyle='#985423';c.fill()}
+ }else if(type===2){
+  // Batatas fritas douradas dentro de uma embalagem vermelha.
+  const fries=[[-.48,-.62,-.12],[-.27,-.72,.06],[-.05,-.68,-.04],[.17,-.75,.05],[.39,-.60,.13],[.55,-.48,.16]];
+  for(const [fx,fy,a] of fries){c.save();c.translate(fx,fy);c.rotate(a);foodRoundRect(c,-.075,0,.15,.64,.055,foodGradient(c,[[0,'#d88725'],[.45,'#ffe17a'],[1,'#e9a32d']],-.07,0,.07,0),'#a45b20',.035);foodLine(c,[[0,.1],[.005,.52]],'#fff0a6',.018);c.restore()}
+  foodPoly(c,[[-.62,-.20],[.62,-.20],[.45,.70],[-.45,.70]],foodGradient(c,[[0,'#8e1629'],[.45,'#e53b40'],[1,'#a91f2f']]),'#79202b');
+  foodPoly(c,[[-.46,-.06],[.46,-.06],[.36,.14],[-.36,.14]],'#f15b50','#79202b',.035);
+ }else if(type===3){
+  // Coxinha da asa / drumstick assado, com osso branco aparente.
+  c.save();c.translate(-.07,.02);c.rotate(-.58);
+  c.beginPath();c.ellipse(0,0,.43,.60,0,0,Math.PI*2);c.fillStyle=foodGradient(c,[[0,'#8e3e1f'],[.35,'#e18a35'],[.7,'#f4b951'],[1,'#a94f22']],-.4,-.3,.4,.35);c.fill();c.strokeStyle=dark;c.lineWidth=.06;c.stroke();
+  for(const [sx,sy] of [[-.18,-.24],[.1,-.39],[.22,.04],[-.12,.25],[.2,.28]]){c.beginPath();c.arc(sx,sy,.045,0,Math.PI*2);c.fillStyle='#71351e';c.fill()}
+  c.restore();
+  foodLine(c,[[.18,-.28],[.55,-.62]],'#f6e8c7',.13);
+  c.beginPath();c.arc(.57,-.64,.12,0,Math.PI*2);c.arc(.73,-.49,.12,0,Math.PI*2);c.fillStyle='#fff0d3';c.fill();c.strokeStyle='#98764e';c.lineWidth=.04;c.stroke();
+ }else if(type===4){
+  // Fatia de bolo: laterais, camadas e cobertura brilhante.
+  foodPoly(c,[[-.68,-.25],[.58,-.25],[.76,.48],[-.48,.48]],'#6b3428');
+  foodPoly(c,[[-.48,.48],[.76,.48],[.76,.67],[-.48,.67]],'#4c241f');
+  foodPoly(c,[[-.68,-.25],[.58,-.25],[.76,.48],[-.48,.48]],foodGradient(c,[[0,'#57271f'],[.5,'#9b4d34'],[1,'#4c241f']],-.5,0,.7,0),'#4a251d');
+  foodPoly(c,[[-.62,-.02],[.65,-.02],[.70,.15],[-.52,.15]],'#f1c9a0','#6f3927',.035);
+  foodPoly(c,[[-.56,.20],[.70,.20],[.75,.37],[-.49,.37]],'#653023','#4a251d',.035);
+  foodPoly(c,[[-.72,-.28],[.52,-.28],[.68,-.50],[-.53,-.50]],'#45211c');
+  c.beginPath();c.moveTo(-.72,-.28);c.quadraticCurveTo(-.66,-.62,-.38,-.52);c.quadraticCurveTo(-.10,-.39,.08,-.52);c.quadraticCurveTo(.35,-.69,.53,-.28);c.lineTo(-.72,-.28);c.fillStyle='#5b2b25';c.fill();c.strokeStyle='#351b19';c.lineWidth=.05;c.stroke();
+  foodLine(c,[[-.3,-.48],[-.20,-.39]],'#f7c8a0',.045);
+ }else if(type===5){
+  // Três palitos de polenta.
+  const bars=[[-.25,-.08,-.32],[.20,-.02,.23],[-.02,.25,-.08]];
+  for(const [bx,by,a] of bars){c.save();c.translate(bx,by);c.rotate(a);foodRoundRect(c,-.52,-.12,1.04,.25,.09,gold,'#9b571d',.05);foodLine(c,[[-.34,-.03],[.34,-.03]],'#fff0a0',.025);c.restore()}
+ }else if(type===6){
+  // Cachorro-quente com pão, salsicha, molho e mostarda.
+  c.beginPath();c.ellipse(0,.12,.80,.34,-.06,0,Math.PI*2);c.fillStyle=gold;c.fill();c.strokeStyle=dark;c.lineWidth=.055;c.stroke();
+  foodRoundRect(c,-.72,-.15,1.44,.32,.16,'#c55a31','#78311f',.05);
+  c.beginPath();c.moveTo(-.70,-.05);c.quadraticCurveTo(-.62,-.48,0,-.43);c.quadraticCurveTo(.65,-.42,.71,-.04);c.quadraticCurveTo(.2,.06,-.70,-.05);c.fillStyle='#d98743';c.fill();c.strokeStyle=dark;c.lineWidth=.05;c.stroke();
+  foodLine(c,[[-.58,-.22],[-.32,-.31],[-.02,-.22],[.23,-.31],[.52,-.22]],'#ffd84d',.075);
+  for(const [sx,sy] of [[-.4,.18],[.1,.20],[.46,.16]]){c.beginPath();c.ellipse(sx,sy,.025,.06,.3,0,Math.PI*2);c.fillStyle='#fff1bf';c.fill()}
+ }else if(type===7){
+  // Pães de queijo em pequenos volumes separados, sem fundo.
+  for(const [bx,by,r] of [[-.35,.18,.34],[.33,.20,.35],[0,-.28,.36]]){
+   const gr=c.createRadialGradient(bx-.12,by-.16,.035,bx,by,r*1.3);gr.addColorStop(0,'#fff1c9');gr.addColorStop(.48,'#f2c46d');gr.addColorStop(.82,'#d8943c');gr.addColorStop(1,'#995322');
+   c.beginPath();c.arc(bx,by,r,0,Math.PI*2);c.fillStyle=gr;c.fill();c.strokeStyle='#985a2a';c.lineWidth=.045;c.stroke();
+   for(let k=0;k<3;k++){c.beginPath();c.arc(bx+(k-1)*r*.36,by-r*.17+(k%2)*r*.24,.025,0,Math.PI*2);c.fillStyle='#b87532';c.fill()}
+  }
+ }
+ c.restore();
+}
+function setupFoodShowcase(){
+ const el=$('foodShowcase');if(!el)return;const c=el.getContext('2d');if(!c)return;
+ c.clearRect(0,0,el.width,el.height);for(let i=0;i<8;i++)drawFoodIcon(c,i,40+i*80,51,57);
+}
+function drawEnemy(e){drawFoodIcon(ctx,e.type,e.x,e.y,e.size*2.2);}
 function render(){ctx.fillStyle='#080d22';ctx.fillRect(0,0,W,H);for(let y=0;y<H;y+=24){ctx.fillStyle=(y/24%2?'#111a37':'#0c142d');ctx.fillRect(0,y,W,1)}for(let i=0;i<45;i++){let x=(i*97+frame*.15)%W,y=(i*173+frame*.55)%H;ctx.fillStyle='#8495bd';ctx.fillRect(x,y,2,2)}
 for(const e of enemies)drawEnemy(e);ctx.fillStyle='#fff18a';for(const s of shots){ctx.fillStyle=s.mode==='enemy'?'#ff637c':'#fff18a';ctx.fillRect(s.x-2,s.y-10,4,13)}
 for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/22);ctx.fillStyle='#ffb84e';ctx.fillRect(p.x,p.y,4,4)}ctx.globalAlpha=1;
 ctx.save();if(benjaminSprite.complete&&benjaminSprite.naturalWidth){ctx.drawImage(benjaminSprite,ship.x-39,ship.y-47,78,88)}else{ctx.fillStyle='#171319';ctx.beginPath();ctx.arc(ship.x,ship.y,28,0,Math.PI*2);ctx.fill()}ctx.restore();
 ctx.fillStyle='#070b18e8';ctx.fillRect(0,0,W,65);ctx.fillStyle='#ffdf4d';ctx.font='bold 14px monospace';ctx.fillText('BENJAMANIA',12,21);ctx.textAlign='right';ctx.fillText('WAVE '+wave,468,21);ctx.textAlign='left';ctx.fillStyle='#c6d5ff';ctx.font='bold 11px monospace';ctx.fillText(waveNames[(wave-1)%8],12,46);ctx.fillText('ENERGIA',250,46);ctx.fillStyle='#26334f';ctx.fillRect(320,35,140,12);ctx.fillStyle=energy<22?'#ff5e72':'#68e69a';ctx.fillRect(322,37,136*energy/80,8);ctx.strokeStyle='#a9bce7';ctx.strokeRect(320,35,140,12)}
 function loop(t){const dt=Math.min(2.3,(t-last)/16.67||1);last=t;update(dt);render();requestAnimationFrame(loop)}
-$('start').onclick=reset;
+$('start').onclick=reset;setupFoodShowcase();
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space')fire()});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{keys={}});
 // Controles por toque no estilo River Raid: arrastar move Benjamin; toque dispara.
 let gesture=null;
