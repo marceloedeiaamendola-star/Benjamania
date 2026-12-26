@@ -65,7 +65,7 @@ function unlockDogHowl(){
  catch(e){dogHowl.muted=false;dogHowlUnlocking=false}
 }
 function playDogHowl(){
- try{dogHowl.muted=false;dogHowl.pause();dogHowl.currentTime=0;const p=dogHowl.play();if(p&&p.catch)p.catch(()=>{dogHowlUnlocked=false})}
+ try{dogHowl.muted=false;dogHowl.pause();try{dogHowl.currentTime=0}catch(e){}const p=dogHowl.play();if(p&&p.catch)p.catch(()=>{dogHowlUnlocked=false})}
  catch(e){dogHowlUnlocked=false}
 }
 async function loadRecord(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4500),r=await fetch(SUPABASE_URL+'/rest/v1/benjamania_all_gamers_record?select=player_name,score&id=eq.1',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;const a=await r.json();if(a[0])globalRecord=a[0];$('globalScore').textContent=String(globalRecord.score).padStart(5,'0');$('globalPlayer').textContent=globalRecord.player_name;globalLoaded=true}catch(e){$('recordStatus').textContent='RECORD GLOBAL INDISPONÍVEL'}}
