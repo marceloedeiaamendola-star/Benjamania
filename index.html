@@ -14,7 +14,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{color-scheme:dark;--bg:#080b18;--panel:#141a31;--gold:#ffdf4d;--cyan:#58e6ee;--red:#ff5e72}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#f5f7ff;touch-action:none}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#f5f7ff;touch-action:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body{display:flex;justify-content:center;background:radial-gradient(ellipse at 50% 20%,#202a4b 0,#080b18 72%)}
 #app{width:min(100vw,540px);height:100dvh;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),12px) 10px max(env(safe-area-inset-bottom),6px);gap:6px}
 header{display:flex;align-items:center;justify-content:space-between;min-height:45px;gap:6px}.brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:clamp(14px,4vw,20px)}.brand small{display:block;font-size:9px;letter-spacing:2px;color:#9eb2df;margin-top:3px}.stats{display:flex;gap:10px;text-align:right;font-size:9px;color:#9eb2df}.stats b{display:block;color:#fff;font-size:14px;margin-top:2px}
@@ -182,6 +182,9 @@ ctx.fillStyle='#070b18e8';ctx.fillRect(0,0,W,65);ctx.fillStyle='#ffdf4d';ctx.fon
 function loop(t){const dt=Math.min(2.3,(t-last)/16.67||1);last=t;update(dt);render();requestAnimationFrame(loop)}
 $('start').onclick=reset;setupFoodShowcase();
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space')fire()});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{keys={}});
+// Evita selecao de texto, menu de copiar e realce azul do Safari durante o jogo.
+document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 // Controles por toque no estilo River Raid: arrastar move Benjamin; toque dispara.
 let gesture=null;
 const finishGesture=(e)=>{if(!gesture||e.pointerId!==gesture.id)return;e.preventDefault();const tap=!gesture.moved;gesture=null;if(tap&&state==='playing')fire()};
