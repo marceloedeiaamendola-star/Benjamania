@@ -59,7 +59,7 @@ function hud(){$('score').textContent=String(score).padStart(5,'0');$('best').te
 function addScore(n){score+=n;while(score>=extraAt&&ships<6){ships++;extraAt+=10000;sound('wave')}if(score>best){best=score;localStorage.setItem('benjamaniaBest_20261226',best)}hud()}
 function setMode(m){mode=m;$('straight').classList.toggle('selected',m==='straight');$('guided').classList.toggle('selected',m==='guided');$('modeHelp').textContent=m==='straight'?'Reto: projéteis sobem em linha vertical.':'Guiado: projéteis procuram automaticamente o inimigo mais próximo.'}
 $('straight').onclick=()=>setMode('straight');$('guided').onclick=()=>setMode('guided');
-function reset(){if(!foodAssetsReady)return;score=0;ships=3;wave=1;energy=80;shots=[];enemies=[];particles=[];spawn=0;shotDelay=0;extraAt=10000;remaining=12;waveEnding=false;ship.x=240;recordPrompted=false;state='playing';$('overlay').classList.add('hidden');hud();sound('wave')}
+function reset(){if(!foodAssetsReady)return;score=0;ships=3;wave=1;energy=80;shots=[];enemies=[];particles=[];spawn=0;shotDelay=0;extraAt=10000;remaining=18;waveEnding=false;ship.x=240;recordPrompted=false;state='playing';$('overlay').classList.add('hidden');hud();sound('wave')}
 const formations=[
  [[-126,0],[-42,0],[42,0],[126,0]],
  [[-112,0],[-38,48],[38,48],[112,0]],
